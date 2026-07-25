@@ -1,7 +1,5 @@
 package org.philimone.hds.forms.model;
 
-import org.philimone.hds.forms.R;
-
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
