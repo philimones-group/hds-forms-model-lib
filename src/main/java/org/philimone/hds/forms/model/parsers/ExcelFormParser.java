@@ -119,7 +119,7 @@ public class ExcelFormParser implements FormParser {
                     cellValidation = convertBooleanUppercase(cellValidation);
                     cellHidden = convertBooleanUppercase(cellHidden);
 
-                    if (cellType.equals("start repeat")){
+                    if (cellType.equals(ColumnType.START_REPEAT.getCode())){ //"start repeat"
 
                         repeatGroup = new ColumnRepeatGroup(cellName, settings.getRepeatNodeName(cellName));
                         repeatGroup.setHeader(false);
@@ -131,7 +131,7 @@ public class ExcelFormParser implements FormParser {
                         continue;
                     }
 
-                    if (cellType.equals("end repeat")){
+                    if (cellType.equals(ColumnType.END_REPEAT.getCode())){ //"end repeat"
                         form.addColumn(repeatGroup);
                         repeatGroup = null;
                         continue;

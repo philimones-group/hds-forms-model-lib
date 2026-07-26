@@ -26,13 +26,10 @@ public class Column implements Cloneable {
     private String validationMessage;
     private Map<String, String> translatedValidationMessage;
     private String displayCondition; /* [#variable|value][><=!=][#variable|value]*/
-    private String displayStyle; /* selected_only*/
+    private String displayStyle; /* supported type are on ColumnDisplayStyle enum*/
 
     private boolean optionsConditionallyDisplayable;
     private boolean optionsConditionallyReadOnly;
-
-    public static String DISPLAY_STYLE_SELECTED_ONLY = "selected_only";
-    public static String DISPLAY_STYLE_PHONE_NUMBER = "phone_number";
 
     public Column() {
         this.typeOptions = new LinkedHashMap<>();

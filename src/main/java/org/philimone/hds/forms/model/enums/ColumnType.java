@@ -23,6 +23,10 @@ public enum ColumnType {
     VIDEO ("video"), /* byte array */
     BARCODE ("barcode"), /* Its a Text */
 
+    /* Structural Types */
+    START_REPEAT ("start repeat"),
+    END_REPEAT ("end repeat"),
+
     /*Internal Types*/
     INSTANCE_UUID ("uuid"),
     START_TIMESTAMP ("start"), /* Not visible*/
