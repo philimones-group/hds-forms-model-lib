@@ -16,6 +16,8 @@ dependencies {
     implementation 'org.apache.poi:poi-ooxml:3.10-FINAL'
     implementation 'com.ibm.icu:icu4j:77.1' // or latest version
     implementation 'org.apache.commons:commons-jexl3:3.2.1'
+    
+    testImplementation 'junit:junit:4.13.2'
 }
 
 /*

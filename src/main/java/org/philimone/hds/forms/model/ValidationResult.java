@@ -4,43 +4,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ValidationResult {
+    private List<FormValidationError> errors = new ArrayList<>();
 
-    private boolean errors;
-    private List<Error> columnErrors;
-
-    public ValidationResult(){
-        this.columnErrors = new ArrayList<>();
+    public ValidationResult() {
     }
 
-    public static ValidationResult noErrors(){
-        return new ValidationResult();
-    }
-
-    public ValidationResult(ColumnValue columnValue, String errorMessage) {
-        this();
-        this.addError(columnValue, errorMessage);
+    public void addError(FormValidationError error) {
+        this.errors.add(error);
     }
 
     public boolean hasErrors() {
+        return !errors.isEmpty();
+    }
+
+    public List<FormValidationError> getErrors() {
         return errors;
     }
 
-    public List<Error> getColumnErrors(){
-        return this.columnErrors;
-    }
-
-    public void addError(ColumnValue columnValue, String errorMessage) {
-        this.columnErrors.add(new Error(columnValue, errorMessage));
-        this.errors = true;
-    }
-
-    public class Error {
-        public ColumnValue columnValue;
-        public String errorMessage;
-
-        public Error(ColumnValue columnValue, String errorMessage) {
-            this.columnValue = columnValue;
-            this.errorMessage = errorMessage;
-        }
+    public enum Severity {
+        FATAL, ERROR, WARNING
     }
 }

@@ -10,6 +10,7 @@ import org.philimone.hds.forms.model.Column;
 import org.philimone.hds.forms.model.ColumnGroup;
 import org.philimone.hds.forms.model.ColumnRepeatGroup;
 import org.philimone.hds.forms.model.HForm;
+import org.philimone.hds.forms.model.enums.ColumnName;
 import org.philimone.hds.forms.model.enums.ColumnType;
 import org.philimone.hds.forms.model.parsers.form.model.FormOptions;
 import org.philimone.hds.forms.model.parsers.form.model.FormSettings;
@@ -57,7 +58,7 @@ public class ExcelFormParser implements FormParser {
         try {
 
             XSSFWorkbook workbook = new XSSFWorkbook(inputStream);
-            XSSFSheet sheet_columns = workbook.getSheetAt(0);
+            XSSFSheet sheet_columns = workbook.getSheet(ColumnName.SHEET_COLUMNS.getCode());
 
             FormSettings settings = getFormSettings(workbook);
             FormOptions options = getFormOptions(workbook);
@@ -65,22 +66,22 @@ public class ExcelFormParser implements FormParser {
             Map<String, Integer> mapLocalizedCellIndex = getLocalizedCellsIndex(sheet_columns);
 
 
-            int group_index = mapHeaderIndex.get("group");
-            int group_label_index = mapLocalizedCellIndex.get("group_label")==null ? mapHeaderIndex.get("group_label") : mapLocalizedCellIndex.get("group_label");
-            int name_index = mapHeaderIndex.get("name");
-            int type_index = mapHeaderIndex.get("type");
-            int options_index = mapHeaderIndex.get("options");
-            int repeat_index = mapHeaderIndex.get("repeat_count");
-            int label_index = mapLocalizedCellIndex.get("label")==null ? mapHeaderIndex.get("label") : mapLocalizedCellIndex.get("label");
-            int default_value_index = mapHeaderIndex.get("default_value");
-            int calculation_index = mapHeaderIndex.get("calculation");
-            int required_index = mapHeaderIndex.get("required");
-            int readonly_index = mapHeaderIndex.get("readonly");
-            int display_index = mapHeaderIndex.get("display_condition");
-            int validation_index = mapHeaderIndex.containsKey("validation") ? mapHeaderIndex.get("validation") : -1;
-            int validation_msg_index = mapLocalizedCellIndex.containsKey("validation_message") ? mapLocalizedCellIndex.get("validation_message") : (mapHeaderIndex.containsKey("validation_message") ? mapHeaderIndex.get("validation_message") : -1);
-            int display_style_index = mapHeaderIndex.get("display_style");
-            int hidden_index = mapHeaderIndex.containsKey("hidden") ? mapHeaderIndex.get("hidden") : -1;
+            int group_index = mapHeaderIndex.get(ColumnName.GROUP.getCode());
+            int group_label_index = mapLocalizedCellIndex.get(ColumnName.GROUP_LABEL.getCode())==null ? mapHeaderIndex.get(ColumnName.GROUP_LABEL.getCode()) : mapLocalizedCellIndex.get(ColumnName.GROUP_LABEL.getCode());
+            int name_index = mapHeaderIndex.get(ColumnName.NAME.getCode());
+            int type_index = mapHeaderIndex.get(ColumnName.TYPE.getCode());
+            int options_index = mapHeaderIndex.get(ColumnName.OPTIONS.getCode());
+            int repeat_index = mapHeaderIndex.get(ColumnName.REPEAT_COUNT.getCode());
+            int label_index = mapLocalizedCellIndex.get(ColumnName.LABEL.getCode())==null ? mapHeaderIndex.get(ColumnName.LABEL.getCode()) : mapLocalizedCellIndex.get(ColumnName.LABEL.getCode());
+            int default_value_index = mapHeaderIndex.get(ColumnName.DEFAULT_VALUE.getCode());
+            int calculation_index = mapHeaderIndex.get(ColumnName.CALCULATION.getCode());
+            int required_index = mapHeaderIndex.get(ColumnName.REQUIRED.getCode());
+            int readonly_index = mapHeaderIndex.get(ColumnName.READONLY.getCode());
+            int display_index = mapHeaderIndex.get(ColumnName.DISPLAY_CONDITION.getCode());
+            int validation_index = mapHeaderIndex.containsKey(ColumnName.VALIDATION.getCode()) ? mapHeaderIndex.get(ColumnName.VALIDATION.getCode()) : -1;
+            int validation_msg_index = mapLocalizedCellIndex.containsKey(ColumnName.VALIDATION_MESSAGE.getCode()) ? mapLocalizedCellIndex.get(ColumnName.VALIDATION_MESSAGE.getCode()) : (mapHeaderIndex.containsKey(ColumnName.VALIDATION_MESSAGE.getCode()) ? mapHeaderIndex.get(ColumnName.VALIDATION_MESSAGE.getCode()) : -1);
+            int display_style_index = mapHeaderIndex.get(ColumnName.DISPLAY_STYLE.getCode());
+            int hidden_index = mapHeaderIndex.containsKey(ColumnName.HIDDEN.getCode()) ? mapHeaderIndex.get(ColumnName.HIDDEN.getCode()) : -1;
 
 
             HForm form = new HForm(settings.formId, settings.formName);
@@ -141,7 +142,7 @@ public class ExcelFormParser implements FormParser {
 
                     if (group == null) {
                         group = new ColumnGroup();
-                        group.setHeader(cellGroup.equalsIgnoreCase("header"));
+                        group.setHeader(cellGroup.equalsIgnoreCase(ColumnName.HEADER.getCode()));
                         group.setName(cellGroup);
                         group.setLabel(cellGroupLabel);
 
@@ -210,14 +211,14 @@ public class ExcelFormParser implements FormParser {
 
         FormOptions formOptions = new FormOptions();
 
-        XSSFSheet sheet1 = workbook.getSheetAt(1); //options
+        XSSFSheet sheet1 = workbook.getSheet(ColumnName.SHEET_OPTIONS.getCode()); //options
 
         Map<String, Integer> mapHeaderIndex = getRowHeaders(sheet1);
         Map<String, Integer> mapLocaleCellIndex = getLocalizedCellsIndex(sheet1);
-        Integer defaultLabelIndex = mapHeaderIndex.get("label");
-        Integer localizLabelIndex = mapLocaleCellIndex.get("label");
-        Integer readonlyIndex = mapHeaderIndex.get("readonly");
-        Integer displaycIndex = mapHeaderIndex.get("display_condition");
+        Integer defaultLabelIndex = mapHeaderIndex.get(ColumnName.LABEL.getCode());
+        Integer localizLabelIndex = mapLocaleCellIndex.get(ColumnName.LABEL.getCode());
+        Integer readonlyIndex = mapHeaderIndex.get(ColumnName.READONLY.getCode());
+        Integer displaycIndex = mapHeaderIndex.get(ColumnName.DISPLAY_CONDITION.getCode());
         int labelIndex = (localizLabelIndex==null) ? defaultLabelIndex : localizLabelIndex;
 
         for (Row row : sheet1) {
@@ -246,17 +247,17 @@ public class ExcelFormParser implements FormParser {
 
     private FormSettings getFormSettings(XSSFWorkbook workbook) throws Exception {
 
-        XSSFSheet sheet2 = workbook.getSheetAt(2); //settings
+        XSSFSheet sheet2 = workbook.getSheet(ColumnName.SHEET_SETTINGS.getCode()); //settings
 
         //read settings
         Map<String, Integer> mapHeaderIndex = getRowHeaders(sheet2);
         Map<String, Integer> mapLocaleCellIndex = getLocalizedCellsIndex(sheet2);
-        Integer localizableFormNameIndex = mapLocaleCellIndex.get("form_name");
-        Integer defaultFormNameIndex = mapHeaderIndex.get("form_name");
+        Integer localizableFormNameIndex = mapLocaleCellIndex.get(ColumnName.FORM_NAME.getCode());
+        Integer defaultFormNameIndex = mapHeaderIndex.get(ColumnName.FORM_NAME.getCode());
         Integer formNameIndex = (localizableFormNameIndex==null) ? defaultFormNameIndex : localizableFormNameIndex;
-        Integer formVersionIndex = mapHeaderIndex.get("form_version");
-        Integer formRepeatsIndex = mapHeaderIndex.get("repeat_name");
-        Integer formNodeNameIndex = mapHeaderIndex.get("repeat_xml_node");
+        Integer formVersionIndex = mapHeaderIndex.get(ColumnName.FORM_VERSION.getCode());
+        Integer formRepeatsIndex = mapHeaderIndex.get(ColumnName.REPEAT_NAME.getCode());
+        Integer formNodeNameIndex = mapHeaderIndex.get(ColumnName.REPEAT_XML_NODE.getCode());
 
         if (formNameIndex == null) {
             throw new Exception("There is no default 'form_name'");
@@ -264,7 +265,7 @@ public class ExcelFormParser implements FormParser {
 
         XSSFRow rowValues = sheet2.getRow(1);
 
-        String formId = rowValues.getCell(0).getStringCellValue();
+        String formId = rowValues.getCell(mapHeaderIndex.get(ColumnName.FORM_ID.getCode())).getStringCellValue();
         String formName = getCellValue(rowValues.getCell(formNameIndex));
         String formVersion = formVersionIndex==null ? null : getCellValue(rowValues.getCell(formVersionIndex));
         Map<String, String> repeatNameNodesMap = new LinkedHashMap<>();

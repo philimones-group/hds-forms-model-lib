@@ -106,6 +106,10 @@ public class DateUtil {
         }
     }
 
+    public static boolean isDate(String dateString){
+        return toDateYMD(dateString) != null || toDateYMDHMS(dateString) != null || toDatePrecise(dateString) != null;
+    }
+
     public static String formatGregorian(Date date, String format) {
         if (date==null) return null;
 
