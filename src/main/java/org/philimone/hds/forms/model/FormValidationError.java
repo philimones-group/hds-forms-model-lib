@@ -8,19 +8,19 @@ public class FormValidationError {
     private String errorCode;
     private String messageKey;
     private Object[] messageArgs;
-    private ValidationResult.Severity severity;
+    private FormValidationResult.Severity severity;
     private String sheetName;
     private int row;
     private int column;
 
-    public FormValidationError(ValidationResult.Severity severity, String messageKey, String errorCode, Object[] messageArgs) {
+    public FormValidationError(FormValidationResult.Severity severity, String messageKey, String errorCode, Object[] messageArgs) {
         this.severity = severity;
         this.messageKey = messageKey;
         this.errorCode = errorCode;
         this.messageArgs = messageArgs;
     }
 
-    public FormValidationError(ValidationResult.Severity severity, String sheetName, int row, int column, String messageKey, String errorCode, Object[] messageArgs) {
+    public FormValidationError(FormValidationResult.Severity severity, String sheetName, int row, int column, String messageKey, String errorCode, Object[] messageArgs) {
         this(severity, messageKey, errorCode, messageArgs);
         this.sheetName = sheetName;
         this.row = row;
@@ -31,7 +31,7 @@ public class FormValidationError {
         return errorCode;
     }
 
-    public ValidationResult.Severity getSeverity() {
+    public FormValidationResult.Severity getSeverity() {
         return severity;
     }
 
