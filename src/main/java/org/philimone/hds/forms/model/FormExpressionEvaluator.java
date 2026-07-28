@@ -31,6 +31,8 @@ public class FormExpressionEvaluator {
         if (StringUtil.isBlank(expression)) return null;
 
         String translated = translateExpression(expression, contextModel);
+        translated = translateMethodCalls(translated);
+
         try {
             JexlExpression jexlExpr = jexlEngine.createExpression(translated);
             JexlContext jexlContext = new MapContext();
@@ -91,16 +93,39 @@ public class FormExpressionEvaluator {
     }
 
     private String[] getMethodArgs(String methodCall) {
-        List<String> list = new ArrayList<>();
-        String argRegex = "'(.*?)'";
-        Pattern pattern = Pattern.compile(argRegex);
-        Matcher matcher = pattern.matcher(methodCall);
-        while (matcher.find()) {
-            String arg = matcher.group(1);
-            if ("null".equalsIgnoreCase(arg)) arg = null;
-            list.add(arg);
+        int start = methodCall.indexOf('(');
+        int end = methodCall.lastIndexOf(')');
+        if (start == -1 || end == -1 || start > end) {
+            return new String[0];
         }
-        return list.toArray(new String[0]);
+
+        String argsPart = methodCall.substring(start + 1, end).trim();
+        if (argsPart.isEmpty()) {
+            return new String[0];
+        }
+
+        // Split on commas that are NOT inside single or double quotes
+        String[] rawTokens = argsPart.split(",(?=(?:[^'\"]*(['\"])[^'\"]*\\1)*[^'\"]*$)");
+
+        List<String> result = new ArrayList<>();
+        for (String token : rawTokens) {
+            String t = token.trim();
+
+            if (t.equals("null")) {
+                result.add(null);
+            } else if (isQuoted(t, '\'') || isQuoted(t, '"')) {
+                result.add(t.substring(1, t.length() - 1));
+            } else {
+                result.add(t);
+            }
+        }
+
+        return result.toArray(new String[0]);
+
+    }
+
+    private static boolean isQuoted(String s, char quoteChar) {
+        return s.length() >= 2 && s.charAt(0) == quoteChar && s.charAt(s.length() - 1) == quoteChar;
     }
 
     private String quote(String value, ColumnType type) {
