@@ -5,7 +5,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.philimone.hds.forms.model.FormValidationError;
-import org.philimone.hds.forms.model.ValidationResult;
+import org.philimone.hds.forms.model.FormValidationResult;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -24,7 +24,7 @@ public class ExcelFormValidatorTest {
 
     @Parameterized.Parameters(name = "{0}")
     public static Collection<File> data() {
-        File folder = new File("/home/paul/local/personal/codes/hds-explorer/hds-explorer-tablet/app/src/main/res/raw/");
+        File folder = new File("/home/paul/local/personal/codes/hds-explorer/hds-explorer-server/src/main/resources/samples/extension-forms/xls-hforms/");
         List<File> files = new ArrayList<>();
         if (folder.exists() && folder.isDirectory()) {
             File[] listFiles = folder.listFiles();
@@ -44,7 +44,7 @@ public class ExcelFormValidatorTest {
         Assert.assertTrue("Excel file should exist at " + excelFile.getAbsolutePath(), excelFile.exists());
 
         ExcelFormValidator validator = new ExcelFormValidator(excelFile);
-        ValidationResult result = validator.validate();
+        FormValidationResult result = validator.validate();
 
         if (result.hasErrors()) {
             System.err.println("Validation failed for " + excelFile.getName() + ":");

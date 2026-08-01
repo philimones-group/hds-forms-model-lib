@@ -186,6 +186,8 @@ public class ExcelFormValidator {
 
             if (isEmpty(name)) result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, ColumnName.SHEET_OPTIONS.getCode(), i, headers.get(ColumnName.NAME.getCode()), "validator.error.options.missing_value", "ERR_022", new Object[]{i + 1, ColumnName.NAME.getCode()}));
             if (isEmpty(val)) result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, ColumnName.SHEET_OPTIONS.getCode(), i, headers.get(ColumnName.VALUE.getCode()), "validator.error.options.missing_value", "ERR_022", new Object[]{i + 1, ColumnName.VALUE.getCode()}));
+            
+            // The default label must have a value (it cannot be empty even if there are translations)
             if (isEmpty(lbl)) result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, ColumnName.SHEET_OPTIONS.getCode(), i, headers.get(ColumnName.LABEL.getCode()), "validator.error.options.missing_value", "ERR_022", new Object[]{i + 1, ColumnName.LABEL.getCode()}));
 
             // Logic columns
@@ -214,6 +216,7 @@ public class ExcelFormValidator {
 
             String type = getCellValue(row.getCell(headers.get(ColumnName.TYPE.getCode())));
             String name = getCellValue(row.getCell(headers.get(ColumnName.NAME.getCode())));
+            String lbl = headers.containsKey(ColumnName.LABEL.getCode()) ? getCellValue(row.getCell(headers.get(ColumnName.LABEL.getCode()))) : "";
 
             if (isEmpty(type) && isEmpty(name)) continue;
 
@@ -244,6 +247,11 @@ public class ExcelFormValidator {
                 result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, ColumnName.SHEET_COLUMNS.getCode(), i, headers.get(ColumnName.TYPE.getCode()), "validator.error.columns.missing_value", "ERR_022", new Object[]{i+1, ColumnName.TYPE.getCode()}));
             } else if (!isValidColumnType(type)) {
                 result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, ColumnName.SHEET_COLUMNS.getCode(), i, headers.get(ColumnName.TYPE.getCode()), "validator.error.columns.invalid_type", "ERR_011", new Object[]{i + 1, type}));
+            }
+
+            // The default label must have a value (it cannot be empty even if there are translations)
+            if (!ColumnType.END_REPEAT.getCode().equals(type) && isEmpty(lbl)) {
+                result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, ColumnName.SHEET_COLUMNS.getCode(), i, headers.get(ColumnName.LABEL.getCode()), "validator.error.columns.missing_value", "ERR_022", new Object[]{i + 1, ColumnName.LABEL.getCode()}));
             }
 
             // Options integrity
