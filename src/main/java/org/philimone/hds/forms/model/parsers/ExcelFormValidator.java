@@ -12,8 +12,10 @@ import org.philimone.hds.forms.model.enums.ColumnDisplayStyle;
 import org.philimone.hds.forms.model.enums.ColumnName;
 import org.philimone.hds.forms.model.enums.ColumnType;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -26,6 +28,8 @@ import mz.betainteractive.utilities.DateUtil;
  */
 public class ExcelFormValidator {
     private File excelFile;
+    private byte[] bytesFile;
+    private InputStream inputStreamFile;
     private FormValidationResult result;
     private JexlEngine jexlEngine;
 
@@ -34,10 +38,37 @@ public class ExcelFormValidator {
     private Set<String> optionListNames = new HashSet<>();
     private Set<String> repeatGroupNames = new HashSet<>();
 
-    public ExcelFormValidator(File excelFile) {
-        this.excelFile = excelFile;
+    private ExcelFormValidator() {
         this.result = new FormValidationResult();
         this.jexlEngine = new JexlBuilder().create();
+    }
+
+    public ExcelFormValidator(File excelFile) {
+        this();
+        this.excelFile = excelFile;
+
+    }
+
+    public ExcelFormValidator(byte[] formBytes) {
+        this();
+        this.bytesFile = formBytes;
+    }
+
+    public ExcelFormValidator(InputStream inputStream) {
+        this();
+        this.inputStreamFile = inputStream;
+    }
+
+    private InputStream createInputStream() throws FileNotFoundException {
+        if (this.inputStreamFile != null) {
+            return inputStreamFile;
+        } else if (this.excelFile != null) {
+            return new FileInputStream(excelFile);
+        } else if (this.bytesFile != null) {
+            return new ByteArrayInputStream(bytesFile);
+        }
+
+        return null;
     }
 
     public FormValidationResult validate() {
@@ -45,7 +76,7 @@ public class ExcelFormValidator {
             return result;
         }
 
-        try (InputStream is = new FileInputStream(excelFile)) {
+        try (InputStream is = createInputStream()) {
             Workbook workbook = new XSSFWorkbook(is);
             
             // Pass 1: Structure and Indexing
