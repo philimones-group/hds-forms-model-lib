@@ -24,7 +24,8 @@ public class ExcelFormValidatorTest {
 
     @Parameterized.Parameters(name = "{0}")
     public static Collection<File> data() {
-        File folder = new File("/home/paul/local/personal/codes/hds-explorer/hds-explorer-server/src/main/resources/samples/extension-forms/xls-hforms/");
+        //File folder = new File("/home/paul/local/personal/codes/hds-explorer/hds-explorer-server/src/main/resources/samples/extension-forms/xls-hforms/");
+        File folder = new File("/home/paul/local/personal/codes/hds-explorer/hds-explorer-resources/forms/custom-hforms-extensions/");
         List<File> files = new ArrayList<>();
         if (folder.exists() && folder.isDirectory()) {
             File[] listFiles = folder.listFiles();

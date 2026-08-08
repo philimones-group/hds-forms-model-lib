@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import mz.betainteractive.utilities.StringUtil;
+
 public class ColumnGroup implements Cloneable {
 
     private String name;
@@ -94,6 +96,27 @@ public class ColumnGroup implements Cloneable {
         this.columns.forEach( column -> {
             column.addDisplayCondition(displayCondition);
         });
+    }
+
+    public boolean isRepeatColumnName(String columnName) {
+
+        if (StringUtil.isBlank(columnName)) return false;
+
+        if (this instanceof ColumnRepeatGroup) {
+            ColumnRepeatGroup repeatGroup = (ColumnRepeatGroup) this;
+
+            if (this.getName().equals(columnName)) {
+                return true;
+            }
+
+            for (ColumnGroup columnGroup : repeatGroup.getColumnsGroups()) {
+                if (columnGroup.isRepeatColumnName(columnName)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     @Override

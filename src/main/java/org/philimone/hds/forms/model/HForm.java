@@ -5,6 +5,8 @@ import org.philimone.hds.forms.model.enums.ColumnType;
 import java.util.ArrayList;
 import java.util.List;
 
+import mz.betainteractive.utilities.StringUtil;
+
 public class HForm {
 
     public static final String COLUMN_ID = "id";
@@ -144,10 +146,12 @@ public class HForm {
     }
 
     public boolean isRepeatColumnName(String columnName) {
-        for (ColumnGroup columnGroup : this.columns){
-            String cName = columnGroup.getName();
+        if (StringUtil.isBlank(columnName)) return false;
 
-            if (cName != null && columnName != null && columnGroup.getName().equals(columnName) && columnGroup instanceof ColumnRepeatGroup) return true;
+        for (ColumnGroup columnGroup : this.columns){
+            if (columnGroup.isRepeatColumnName(columnName)) {
+                return true;
+            }
         }
         return false;
     }

@@ -18,10 +18,12 @@ import mz.betainteractive.utilities.StringUtil;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Stack;
 
 public class ExcelFormParser implements FormParser {
 
@@ -29,9 +31,12 @@ public class ExcelFormParser implements FormParser {
     private HForm form;
     private String language;
 
-    public ExcelFormParser(File excelFile) {
-        this.excelFile = excelFile;
+    private ExcelFormParser(){
         this.language = Locale.getDefault().getLanguage();
+    }
+    public ExcelFormParser(File excelFile) {
+        this();
+        this.excelFile = excelFile;
 
         try {
             FileInputStream fileInputStream = new FileInputStream(excelFile);
@@ -42,12 +47,28 @@ public class ExcelFormParser implements FormParser {
     }
 
     public ExcelFormParser(InputStream inputStream) {
-        this.language = Locale.getDefault().getLanguage();
+        this();
 
         try {
             this.form = parseFromFile(inputStream);
         } catch (Exception ex){
 
+        }
+    }
+
+    public static String getFormId(InputStream inputStream) {
+        ExcelFormParser parser = new ExcelFormParser();
+        return parser.parseFormIdFromFile(inputStream);
+    }
+
+    public static String getFormId(File excelFile) {
+        ExcelFormParser parser = new ExcelFormParser(excelFile);
+        try {
+            return parser.parseFormIdFromFile(new FileInputStream(excelFile));
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+
+            return null;
         }
     }
 
@@ -87,7 +108,7 @@ public class ExcelFormParser implements FormParser {
             HForm form = new HForm(settings.formId, settings.formName);
 
             Map<String, ColumnGroup> mapGroup = new LinkedHashMap<>();
-            ColumnRepeatGroup repeatGroup = null;
+            Stack<ColumnRepeatGroup> repeatGroups = new Stack<>();
             ColumnGroup lastColumnGroup = null;
             Column lastColumn = null;
 
@@ -122,19 +143,33 @@ public class ExcelFormParser implements FormParser {
 
                     if (cellType.equals(ColumnType.START_REPEAT.getCode())){ //"start repeat"
 
-                        repeatGroup = new ColumnRepeatGroup(cellName, settings.getRepeatNodeName(cellName));
+                        ColumnRepeatGroup repeatGroup = new ColumnRepeatGroup(cellName, settings.getRepeatNodeName(cellName));
                         repeatGroup.setHeader(false);
                         repeatGroup.setName(cellName);
                         repeatGroup.setLabel(cellLabel);
                         repeatGroup.setRepeatCount(cellRepeat);
                         repeatGroup.setDisplayCondition(cellDisplay);
 
+                        repeatGroups.push(repeatGroup);
+
                         continue;
                     }
 
                     if (cellType.equals(ColumnType.END_REPEAT.getCode())){ //"end repeat"
-                        form.addColumn(repeatGroup);
-                        repeatGroup = null;
+                        if (!repeatGroups.isEmpty()) {
+                            //get and remove/close the current repeat group from the stack list
+                            ColumnRepeatGroup currentRepeatGroup = repeatGroups.pop();
+
+                            //verify if a parent repeat group exists - if exists the previous repeat group is nested in another repeat group
+                            if (!repeatGroups.isEmpty()) {
+                                //nest the currentRepeatGroup
+                                repeatGroups.peek().addColumn(currentRepeatGroup);
+                            } else {
+                                //its a repeat group located in the form root
+                                form.addColumn(currentRepeatGroup);
+                            }
+                        }
+
                         continue;
                     }
 
@@ -153,13 +188,14 @@ public class ExcelFormParser implements FormParser {
 
                     //Log.d("hidden cell", ""+cellHidden);
                     Column column = new Column(cellName, ColumnType.getFrom(cellType), options.getOptions(cellOptions), cellRepeat, cellLabel, defaultValue, cellRequired, cellReadonly, cellCalculation, cellValidation, cellValidationMsg, cellDisplay, cellDisplayStyle, getBooleanValue(cellHidden));
-
                     group.addColumn(column);
 
-                    if (repeatGroup != null){ //is collecting repeat group inner columns
-                        repeatGroup.addColumn(group);
+                    if (!repeatGroups.isEmpty()) {
+                        //add regular column groups to the parent repeat group
+                        repeatGroups.peek().addColumn(group);
                         continue;
                     }
+
                     //add the column group to the form, if its not a repeat group inner column
                     form.addColumn(group);
 
@@ -171,6 +207,19 @@ public class ExcelFormParser implements FormParser {
 
             return form;
 
+        }catch (Exception ex){
+            ex.printStackTrace();
+        }
+
+        return null;
+    }
+
+    private String parseFormIdFromFile(InputStream inputStream) {
+
+        try {
+            XSSFWorkbook workbook = new XSSFWorkbook(inputStream);
+            FormSettings settings = getFormSettings(workbook);
+            return settings.formId;
         }catch (Exception ex){
             ex.printStackTrace();
         }

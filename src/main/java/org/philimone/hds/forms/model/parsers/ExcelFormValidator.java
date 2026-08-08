@@ -72,9 +72,10 @@ public class ExcelFormValidator {
     }
 
     public FormValidationResult validate() {
-        if (excelFile == null || !excelFile.exists()) {
+        /*if (excelFile == null || !excelFile.exists()) {
+            result.addError(new FormValidationError(FormValidationResult.Severity.FATAL, "validator.error.file_not_found", "ERR_FATAL", new Object[]{}));
             return result;
-        }
+        }*/
 
         try (InputStream is = createInputStream()) {
             Workbook workbook = new XSSFWorkbook(is);
@@ -225,6 +226,18 @@ public class ExcelFormValidator {
             validateJexlField(row, headers, ColumnName.READONLY.getCode(), ColumnName.SHEET_OPTIONS.getCode(), i, ExpectedType.BOOLEAN);
             validateJexlField(row, headers, ColumnName.DISPLAY_CONDITION.getCode(), ColumnName.SHEET_OPTIONS.getCode(), i, ExpectedType.BOOLEAN);
 
+            // Validate Label references
+            Map<Integer, String> invHeaders = getInvertedHeaders(sheet.getRow(0));
+            for (Map.Entry<Integer, String> headerEntry : invHeaders.entrySet()) {
+                String headerName = headerEntry.getValue();
+                int colIdx = headerEntry.getKey();
+                String prefix = headerName.contains("::") ? headerName.substring(0, headerName.indexOf("::")) : headerName;
+
+                if (prefix.equals(ColumnName.LABEL.getCode())) {
+                    validateTextReferences(row, colIdx, headerName, ColumnName.SHEET_OPTIONS.getCode(), i);
+                }
+            }
+
             // Display style
             if (headers.containsKey(ColumnName.DISPLAY_STYLE.getCode())) {
                 String style = getCellValue(row.getCell(headers.get(ColumnName.DISPLAY_STYLE.getCode())));
@@ -322,6 +335,21 @@ public class ExcelFormValidator {
                 }
             }
 
+            // Validate Labels - check reference variables
+            Map<Integer, String> invHeaders = getInvertedHeaders(sheet.getRow(0));
+            for (Map.Entry<Integer, String> headerEntry : invHeaders.entrySet()) {
+                String headerName = headerEntry.getValue();
+                int colIdx = headerEntry.getKey();
+                String prefix = headerName.contains("::") ? headerName.substring(0, headerName.indexOf("::")) : headerName;
+
+                if (prefix.equals(ColumnName.LABEL.getCode()) ||
+                    prefix.equals(ColumnName.VALIDATION_MESSAGE.getCode()) ||
+                    prefix.equals(ColumnName.GROUP_LABEL.getCode())) {
+
+                    validateTextReferences(row, colIdx, headerName, ColumnName.SHEET_COLUMNS.getCode(), i);
+                }
+            }
+
             // HTML Validation for labels - not now
             /*
             for (Map.Entry<String, Integer> entry : headers.entrySet()) {
@@ -401,6 +429,32 @@ public class ExcelFormValidator {
                 result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, sheetName, rowIdx, idx, "validator.error.expression.type_mismatch", "ERR_042", new Object[]{rowIdx + 1, fieldName, expected.name(), foundType}));
             }
         }
+    }
+
+    private void validateTextReferences(Row row, int colIdx, String headerName, String sheetName, int rowIdx) {
+        String text = getCellValue(row.getCell(colIdx));
+        if (isEmpty(text)) return;
+
+        Pattern pattern = Pattern.compile("\\$\\{([^}]+)\\}");
+        Matcher matcher = pattern.matcher(text);
+        while (matcher.find()) {
+            String var = matcher.group(1);
+            if (!columnTypes.containsKey(var)) {
+                result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, sheetName, rowIdx, colIdx, "validator.error.label.invalid_ref", "ERR_051", new Object[]{rowIdx + 1, headerName, var}));
+            }
+        }
+    }
+
+    private Map<Integer, String> getInvertedHeaders(Row row) {
+        Map<Integer, String> map = new HashMap<>();
+        if (row == null) return map;
+        for (Cell cell : row) {
+            String val = getCellValue(cell);
+            if (!isEmpty(val)) {
+                map.put(cell.getColumnIndex(), val.toLowerCase());
+            }
+        }
+        return map;
     }
 
     private void validateHtml(String text, String sheetName, int rowIdx, int colIdx, String fieldName) {
