@@ -65,6 +65,16 @@ public class ColumnRepeatGroup extends ColumnGroup {
         }
     }
 
+    @Override
+    public ColumnRepeatGroup clone() {
+        ColumnRepeatGroup copy = (ColumnRepeatGroup) super.clone();
+        copy.columnsGroups = new ArrayList<>();
+        for (ColumnGroup cg : this.columnsGroups) {
+            copy.columnsGroups.add(cg.clone());
+        }
+        return copy;
+    }
+
     public RepeatCountType getRepeatCountType(){
         String rexCons = "[0-9]+";
         String rexExtr = "$external";

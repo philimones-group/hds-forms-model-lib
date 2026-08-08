@@ -25,6 +25,15 @@ public class ColumnRepeatModel extends ColumnGroupModel {
         this.setDisplayable(false);
     }
 
+    public ColumnRepeatModel(ColumnRepeatGroup repeatParent, Integer repeatIndex, Integer repeatSize, ColumnRepeatGroup repeatDefinition, RepeatCountType repeatCountType) {
+        super(repeatParent, repeatDefinition, repeatIndex, repeatSize);
+        this.repeatGroup = repeatParent;
+        this.repeatDefinition = repeatDefinition;
+        this.repeatCountType = repeatCountType;
+        this.setHidden(true);
+        this.setDisplayable(false);
+    }
+
     public ColumnRepeatGroup getRepeatDefinition() {
         return repeatDefinition;
     }
@@ -46,7 +55,9 @@ public class ColumnRepeatModel extends ColumnGroupModel {
     }
 
     public void addInstanceModel(ColumnGroupModel model) {
-        this.instanceModels.add(model);
+        if (model != null) {
+            this.instanceModels.add(model);
+        }
     }
 
     public void removeInstanceModel(ColumnGroupModel model) {

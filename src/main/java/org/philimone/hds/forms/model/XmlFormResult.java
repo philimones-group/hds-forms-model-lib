@@ -109,7 +109,9 @@ public class XmlFormResult {
             Collection<ColumnValue> columnValues = repeatColumnValue.getColumnValues(i);
 
             for (ColumnValue columnValue : columnValues) {
-                if (columnValue.getColumnType()==ColumnType.GPS){
+                if (columnValue instanceof RepeatColumnValue) {
+                    createRepeatElement(doc, objElement, (RepeatColumnValue) columnValue);
+                } else if (columnValue.getColumnType() == ColumnType.GPS) {
                     List<Element> elements = createGpsElement(doc, columnValue);
                     elements.forEach(element -> {
                         objElement.appendChild(element);
