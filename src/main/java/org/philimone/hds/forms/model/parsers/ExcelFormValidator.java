@@ -253,6 +253,7 @@ public class ExcelFormValidator {
         validateRequiredHeaders(headers, ColumnName.SHEET_COLUMNS.getCode(), new String[]{ColumnName.TYPE.getCode(), ColumnName.NAME.getCode(), ColumnName.LABEL.getCode()});
 
         Set<String> seenNames = new HashSet<>();
+        Stack<RepeatGroupState> activeRepeats = new Stack<>();
 
         for (int i = 1; i <= sheet.getLastRowNum(); i++) {
             Row row = sheet.getRow(i);
@@ -268,14 +269,28 @@ public class ExcelFormValidator {
             if (isEmpty(name)) {
                 result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, ColumnName.SHEET_COLUMNS.getCode(), i, headers.get(ColumnName.NAME.getCode()), "validator.error.columns.missing_value", "ERR_022", new Object[]{i+1, ColumnName.NAME.getCode()}));
             } else {
+                boolean isStartRepeat = ColumnType.START_REPEAT.getCode().equals(type);
                 boolean isEndRepeat = ColumnType.END_REPEAT.getCode().equals(type);
                 boolean alreadySeen = seenNames.contains(name);
 
+                if (isStartRepeat) {
+                    activeRepeats.push(new RepeatGroupState(name, i));
+                }
+
+                if (isEndRepeat) {
+                    if (activeRepeats.isEmpty()) {
+                        // "end repeat" found without a matching "start repeat"
+                        result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, ColumnName.SHEET_COLUMNS.getCode(), i, headers.get(ColumnName.NAME.getCode()), "validator.error.columns.invalid_repeat_end", "ERR_018", new Object[]{i + 1, name}));
+                    } else {
+                        RepeatGroupState startState = activeRepeats.pop();
+                        if (!name.equals(startState.name)) {
+                            result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, ColumnName.SHEET_COLUMNS.getCode(), i, headers.get(ColumnName.NAME.getCode()), "validator.error.columns.repeat_name_mismatch", "ERR_052", new Object[]{i + 1, name, startState.name, startState.rowIdx + 1}));
+                        }
+                    }
+                }
+
                 if (alreadySeen && !isEndRepeat) {
                     result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, ColumnName.SHEET_COLUMNS.getCode(), i, headers.get(ColumnName.NAME.getCode()), "validator.error.columns.duplicate_name", "ERR_012", new Object[]{i + 1, name}));
-                } else if (!alreadySeen && isEndRepeat) {
-                    // "end repeat" found without a matching "start repeat"
-                    result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, ColumnName.SHEET_COLUMNS.getCode(), i, headers.get(ColumnName.NAME.getCode()), "validator.error.columns.invalid_repeat_end", "ERR_018", new Object[]{i + 1, name}));
                 } else if (!name.matches("^[a-zA-Z][a-zA-Z0-9_]*$")) {
                     result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, ColumnName.SHEET_COLUMNS.getCode(), i, headers.get(ColumnName.NAME.getCode()), "validator.error.columns.invalid_name", "ERR_013", new Object[]{i + 1, name}));
                 }
@@ -349,17 +364,12 @@ public class ExcelFormValidator {
                     validateTextReferences(row, colIdx, headerName, ColumnName.SHEET_COLUMNS.getCode(), i);
                 }
             }
+        }
 
-            // HTML Validation for labels - not now
-            /*
-            for (Map.Entry<String, Integer> entry : headers.entrySet()) {
-                String colName = entry.getKey();
-                if (colName.startsWith(ColumnName.LABEL.getCode()) || colName.startsWith(ColumnName.GROUP_LABEL.getCode())) {
-                    String text = getCellValue(row.getCell(entry.getValue()));
-                    validateHtml(text, ColumnName.SHEET_COLUMNS.getCode(), i, entry.getValue(), colName);
-                }
-            }
-            */
+        // Final integrity check for unclosed repeats
+        while (!activeRepeats.isEmpty()) {
+            RepeatGroupState state = activeRepeats.pop();
+            result.addError(new FormValidationError(FormValidationResult.Severity.ERROR, ColumnName.SHEET_COLUMNS.getCode(), state.rowIdx, headers.get(ColumnName.NAME.getCode()), "validator.error.columns.unclosed_repeat", "ERR_053", new Object[]{state.rowIdx + 1, state.name}));
         }
     }
 
@@ -560,5 +570,15 @@ public class ExcelFormValidator {
 
     private boolean isEmpty(String s) {
         return s == null || s.trim().isEmpty();
+    }
+
+    private static class RepeatGroupState {
+        String name;
+        int rowIdx;
+
+        RepeatGroupState(String name, int rowIdx) {
+            this.name = name;
+            this.rowIdx = rowIdx;
+        }
     }
 }

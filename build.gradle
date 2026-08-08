@@ -4,11 +4,12 @@ plugins {
 }
 
 group = 'org.philimone.hds.forms.model'
-version = '1.0.0'
+version = '1.0.2'
 
 java {
     sourceCompatibility JavaVersion.VERSION_1_8
     targetCompatibility JavaVersion.VERSION_1_8
+    withSourcesJar()
 }
 
 repositories {
