@@ -15,6 +15,7 @@ public class ColumnGroupModel implements Serializable {
     private String uuid;
     private ColumnGroup columnGroup;
     private ColumnGroupModel previousGroupModel;
+    private ColumnGroupModel parentGroupModel; // Anchor that owns this instance
     protected ColumnRepeatGroup repeatGroup; // Reference if this belongs to a repeat group
     private Integer repeatIndex;           // Index of the repeat (0, 1, 2...)
     private Integer repeatSize;            // Total number of repeats at creation time
@@ -53,6 +54,14 @@ public class ColumnGroupModel implements Serializable {
 
     public void setPreviousGroupModel(ColumnGroupModel previousGroupModel) {
         this.previousGroupModel = previousGroupModel;
+    }
+
+    public ColumnGroupModel getParentGroupModel() {
+        return parentGroupModel;
+    }
+
+    public void setParentGroupModel(ColumnGroupModel parentGroupModel) {
+        this.parentGroupModel = parentGroupModel;
     }
 
     public ColumnRepeatGroup getRepeatGroup() {
