@@ -30,6 +30,7 @@ public class ExcelFormParser implements FormParser {
     private File excelFile;
     private HForm form;
     private String language;
+    private DataFormatter formatter = new DataFormatter();
 
     private ExcelFormParser(){
         this.language = Locale.getDefault().getLanguage();
@@ -251,7 +252,6 @@ public class ExcelFormParser implements FormParser {
     }
 
     private String getCellValue(Cell cell) {
-        DataFormatter formatter = new DataFormatter();
         String value = formatter.formatCellValue(cell);
         return value==null ? null : value.trim();
     }
