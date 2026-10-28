@@ -20,6 +20,7 @@ public enum ColumnName {
     GROUP_LABEL("group_label"),
     REPEAT_COUNT("repeat_count"),
     OPTIONS("options"),
+    SENSITIVE_TYPE("sensitive_type"),
     VALIDATION("validation"),
     VALIDATION_MESSAGE("validation_message"),
     DEFAULT_VALUE("default_value"),

@@ -1,6 +1,7 @@
 package org.philimone.hds.forms.model;
 
 import org.philimone.hds.forms.model.enums.ColumnType;
+import org.philimone.hds.forms.model.enums.SensitiveType;
 import org.philimone.hds.forms.model.parsers.form.model.FormOptions;
 import mz.betainteractive.utilities.StringUtil;
 
@@ -27,6 +28,7 @@ public class Column implements Cloneable {
     private Map<String, String> translatedValidationMessage;
     private String displayCondition; /* [#variable|value][><=!=][#variable|value]*/
     private String displayStyle; /* supported type are on ColumnDisplayStyle enum*/
+    private SensitiveType sensitiveType;
 
     private boolean optionsConditionallyDisplayable;
     private boolean optionsConditionallyReadOnly;
@@ -36,7 +38,7 @@ public class Column implements Cloneable {
         this.translatedValidationMessage = new LinkedHashMap<>();
     }
 
-    public Column(String name, ColumnType type, Map<String, FormOptions.OptionValue> typeOptions, String repeatCount, String label, String value, String required, String readOnly, String calculation, String validation, String validationMessage, String displayCondition, String displayStyle, boolean hidden) {
+    public Column(String name, ColumnType type, Map<String, FormOptions.OptionValue> typeOptions, String sensitiveType, String repeatCount, String label, String value, String required, String readOnly, String calculation, String validation, String validationMessage, String displayCondition, String displayStyle, boolean hidden) {
         this();
 
         this.name = name;
@@ -45,6 +47,8 @@ public class Column implements Cloneable {
         if (typeOptions != null) {
             this.typeOptions.putAll(typeOptions);
         }
+
+        this.sensitiveType = SensitiveType.getFrom(sensitiveType);
 
         this.repeatCount = repeatCount;
         this.setValue(value);
@@ -277,6 +281,14 @@ public class Column implements Cloneable {
 
     public void setDisplayStyle(String displayStyle) {
         this.displayStyle = displayStyle;
+    }
+
+    public SensitiveType getSensitiveType() {
+        return sensitiveType;
+    }
+
+    public void setSensitiveType(String sensitiveType) {
+        this.sensitiveType = SensitiveType.getFrom(sensitiveType);
     }
 
     public void addDisplayCondition(String xdisplayCondition) {

@@ -104,6 +104,7 @@ public class ExcelFormParser implements FormParser {
             int validation_msg_index = mapLocalizedCellIndex.containsKey(ColumnName.VALIDATION_MESSAGE.getCode()) ? mapLocalizedCellIndex.get(ColumnName.VALIDATION_MESSAGE.getCode()) : (mapHeaderIndex.containsKey(ColumnName.VALIDATION_MESSAGE.getCode()) ? mapHeaderIndex.get(ColumnName.VALIDATION_MESSAGE.getCode()) : -1);
             int display_style_index = mapHeaderIndex.get(ColumnName.DISPLAY_STYLE.getCode());
             int hidden_index = mapHeaderIndex.containsKey(ColumnName.HIDDEN.getCode()) ? mapHeaderIndex.get(ColumnName.HIDDEN.getCode()) : -1;
+            int sensitive_type_index = mapHeaderIndex.getOrDefault(ColumnName.SENSITIVE_TYPE.getCode(), -1);
 
 
             HForm form = new HForm(settings.formId, settings.formName);
@@ -120,6 +121,7 @@ public class ExcelFormParser implements FormParser {
                     String cellName = getCellValue(row.getCell(name_index));
                     String cellType = getCellValue(row.getCell(type_index));
                     String cellOptions = getCellValue(row.getCell(options_index));
+                    String cellSensitiveType = sensitive_type_index == -1 ? null : getCellValue(row.getCell(sensitive_type_index));
                     String cellRepeat = getCellValue(row.getCell(repeat_index));
                     String cellLabel = getCellValue(row.getCell(label_index));
                     String defaultValue = getCellValue(row.getCell(default_value_index));
@@ -188,7 +190,7 @@ public class ExcelFormParser implements FormParser {
                     }
 
                     //Log.d("hidden cell", ""+cellHidden);
-                    Column column = new Column(cellName, ColumnType.getFrom(cellType), options.getOptions(cellOptions), cellRepeat, cellLabel, defaultValue, cellRequired, cellReadonly, cellCalculation, cellValidation, cellValidationMsg, cellDisplay, cellDisplayStyle, getBooleanValue(cellHidden));
+                    Column column = new Column(cellName, ColumnType.getFrom(cellType), options.getOptions(cellOptions), cellSensitiveType, cellRepeat, cellLabel, defaultValue, cellRequired, cellReadonly, cellCalculation, cellValidation, cellValidationMsg, cellDisplay, cellDisplayStyle, getBooleanValue(cellHidden));
                     group.addColumn(column);
 
                     if (!repeatGroups.isEmpty()) {
