@@ -4,10 +4,6 @@ plugins {
     id 'signing'
 }
 
-signing {
-    sign publishing.publications.mavenJava
-}
-
 group = 'org.philimone.hds.forms.model'
 version = '1.0.5'
 
@@ -60,4 +56,8 @@ publishing {
             }
         }
     }
+}
+
+signing {
+    sign publishing.publications.mavenJava
 }
