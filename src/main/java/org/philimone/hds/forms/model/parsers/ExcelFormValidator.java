@@ -554,14 +554,14 @@ public class ExcelFormValidator {
     private String getCellValue(Cell cell) {
         if (cell == null) return "";
         try {
-            int cellType = cell.getCellType();
-            if (cellType == Cell.CELL_TYPE_STRING) return cell.getStringCellValue().trim();
-            if (cellType == Cell.CELL_TYPE_NUMERIC) {
+            CellType cellType = cell.getCellType();
+            if (cellType == CellType.STRING) return cell.getStringCellValue().trim();
+            if (cellType == CellType.NUMERIC) {
                 double val = cell.getNumericCellValue();
                 if (val == (long) val) return String.valueOf((long) val);
                 return String.valueOf(val);
             }
-            if (cellType == Cell.CELL_TYPE_BOOLEAN) return String.valueOf(cell.getBooleanCellValue());
+            if (cellType == CellType.BOOLEAN) return String.valueOf(cell.getBooleanCellValue());
             return "";
         } catch (Exception e) {
             return "";

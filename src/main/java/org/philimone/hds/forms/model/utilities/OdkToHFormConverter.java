@@ -406,7 +406,7 @@ public class OdkToHFormConverter {
         Map<String, Integer> map = new HashMap<>();
         if (header == null) return map;
         for (Cell cell : header) {
-            if (cell != null && cell.getCellType() == Cell.CELL_TYPE_STRING) {
+            if (cell != null && cell.getCellType() == CellType.STRING) {
                 map.put(cell.getStringCellValue(), cell.getColumnIndex());
             }
         }
@@ -418,9 +418,9 @@ public class OdkToHFormConverter {
         if (idx == null) return null;
         Cell cell = row.getCell(idx);
         if (cell == null) return null;
-        if (cell.getCellType() == Cell.CELL_TYPE_NUMERIC) return String.valueOf((int)cell.getNumericCellValue());
-        if (cell.getCellType() == Cell.CELL_TYPE_BOOLEAN) return String.valueOf(cell.getBooleanCellValue());
-        if (cell.getCellType() == Cell.CELL_TYPE_STRING) {
+        if (cell.getCellType() == CellType.NUMERIC) return String.valueOf((int)cell.getNumericCellValue());
+        if (cell.getCellType() == CellType.BOOLEAN) return String.valueOf(cell.getBooleanCellValue());
+        if (cell.getCellType() == CellType.STRING) {
             String val = cell.getStringCellValue();
             return (val == null) ? null : val.trim();
         }
@@ -445,9 +445,9 @@ public class OdkToHFormConverter {
 
         Styles(XSSFWorkbook workbook) {
             headerStyle = workbook.createCellStyle();
-            headerStyle.setAlignment(CellStyle.ALIGN_CENTER);
+            headerStyle.setAlignment(HorizontalAlignment.CENTER);
             Font headerFont = workbook.createFont();
-            headerFont.setBoldweight(Font.BOLDWEIGHT_NORMAL);
+            headerFont.setBold(true);
             headerStyle.setFont(headerFont);
             headerStyle.setDataFormat(workbook.createDataFormat().getFormat("@"));
 
@@ -455,7 +455,7 @@ public class OdkToHFormConverter {
             textStyle.setDataFormat(workbook.createDataFormat().getFormat("@"));
 
             centerTextStyle = workbook.createCellStyle();
-            centerTextStyle.setAlignment(CellStyle.ALIGN_CENTER);
+            centerTextStyle.setAlignment(HorizontalAlignment.CENTER);
             centerTextStyle.setDataFormat(workbook.createDataFormat().getFormat("@"));
         }
 

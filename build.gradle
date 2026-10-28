@@ -1,10 +1,15 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
+    id 'signing'
+}
+
+signing {
+    sign publishing.publications.mavenJava
 }
 
 group = 'org.philimone.hds.forms.model'
-version = '1.0.2'
+version = '1.0.5'
 
 java {
     sourceCompatibility JavaVersion.VERSION_1_8
@@ -18,8 +23,8 @@ repositories {
 }
 
 dependencies {
-    implementation 'org.apache.poi:poi:3.10-FINAL'
-    implementation 'org.apache.poi:poi-ooxml:3.10-FINAL'
+    implementation 'org.apache.poi:poi:5.5.1'
+    implementation 'org.apache.poi:poi-ooxml:5.5.1'
     implementation 'com.ibm.icu:icu4j:77.1' // or latest version
     implementation 'org.apache.commons:commons-jexl3:3.2.1'
     
@@ -30,11 +35,29 @@ dependencies {
    Run this command under the folder of this library:
    This puts the JAR into your local machine's .m2 cache.
    ./gradlew publishToMavenLocal
+
+   To upload to remote maven repo:
+   ./gradlew :hds-forms-model-lib:publish
+
+   To use on projects:
+   api 'org.philimone.hds.forms.model:hds-forms-model-lib:1.0.5'
  */
 publishing {
     publications {
         mavenJava(MavenPublication) {
             from components.java
+        }
+    }
+    repositories {
+        maven {
+            name = "SonatypeCentral"
+            url = uri(version.endsWith('SNAPSHOT') ?
+                    "https://s01.oss.sonatype.org/content/repositories/snapshots/" :
+                    "https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/")
+            credentials {
+                username = project.findProperty("MAVEN_CENTRAL_USERNAME") ?: ""
+                password = project.findProperty("MAVEN_CENTRAL_PASSWORD") ?: ""
+            }
         }
     }
 }
