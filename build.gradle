@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
-    id 'maven-publish'
     id 'signing'
+    id 'com.vanniktech.maven.publish' version '0.30.0'
 }
 
 group = 'org.philimone.hds.forms.model'
@@ -32,32 +32,47 @@ dependencies {
    This puts the JAR into your local machine's .m2 cache.
    ./gradlew publishToMavenLocal
 
-   To upload to remote maven repo:
-   ./gradlew :hds-forms-model-lib:publish
+   To upload to Sonatype Central Portal:
+   ./gradlew publishAndReleaseToMavenCentral
 
    To use on projects:
    api 'org.philimone.hds.forms.model:hds-forms-model-lib:1.0.5'
  */
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-        }
-    }
-    repositories {
-        maven {
-            name = "SonatypeCentral"
-            url = uri(version.endsWith('SNAPSHOT') ?
-                    "https://s01.oss.sonatype.org/content/repositories/snapshots/" :
-                    "https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/")
-            credentials {
-                username = project.findProperty("MAVEN_CENTRAL_USERNAME") ?: ""
-                password = project.findProperty("MAVEN_CENTRAL_PASSWORD") ?: ""
-            }
-        }
+signing {
+    useGpgCmd()
+    required {
+        project.hasProperty("signing.keyId") || project.hasProperty("signing.gnupg.keyName")
     }
 }
 
-signing {
-    sign publishing.publications.mavenJava
+mavenPublishing {
+    publishToMavenCentral(com.vanniktech.maven.publish.SonatypeHost.CENTRAL_PORTAL, true)
+    signAllPublications()
+
+    coordinates("org.philimone.hds.forms.model", "hds-forms-model-lib", "1.0.5")
+
+    pom {
+        name = 'HDS Forms Model Library'
+        description = 'Model library that provides the core data models, validation schemas, and decoupled business logic tailored for the HDS Forms ecosystem.'
+        url = 'https://github.com/philimones-group/hds-forms-model-lib'
+        
+        licenses {
+            license {
+                name = 'The Apache License, Version 2.0'
+                url = 'http://www.apache.org/licenses/LICENSE-2.0.txt'
+            }
+        }
+        developers {
+            developer {
+                id = 'paulphilimone'
+                name = 'Paulo Filimone'
+                email = 'paulphilimone@gmail.com'
+            }
+        }
+        scm {
+            connection = 'scm:git:github.com/philimones-group/hds-forms-model-lib.git'
+            developerConnection = 'scm:git:ssh://github.com/philimones-group/hds-forms-model-lib.git'
+            url = 'https://github.com/philimones-group/hds-forms-model-lib'
+        }
+    }
 }

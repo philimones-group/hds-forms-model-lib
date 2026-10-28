@@ -26,7 +26,7 @@ To include the model library in another Java or Android project:
 
 ```gradle
 dependencies {
-    implementation 'org.philimone.hds.forms:hds-forms-model-lib:1.0.0'
+    implementation 'org.philimone.hds.forms:hds-forms-model-lib:1.0.5'
 }
 ```
 
